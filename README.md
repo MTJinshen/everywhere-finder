@@ -2,7 +2,7 @@
 
 A free, installable web app for finding restaurants, cafes, ATMs, pharmacies, parks, and more nearby — built entirely on free, open data with no API keys, no tracking, and no fake ratings.
 
-**[Live demo →](https://YOUR-USERNAME.github.io/everywhere-finder/)** *(update this link after deploying)*
+**[Live demo →](https://mtjinshen.github.io/everywhere-finder/)**
 
 ## Features
 
@@ -35,7 +35,7 @@ Real-time ratings and reviews are proprietary data owned by Google, Yelp, etc. �
 No build tools needed — it's plain HTML/CSS/JS.
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/everywhere-finder.git
+git clone https://github.com/MTJinshen/everywhere-finder.git
 cd everywhere-finder
 python -m http.server 5500
 ```

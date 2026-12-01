@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://YOUR-USERNAME.github.io/everywhere-finder/sitemap.xml
+Sitemap: https://mtjinshen.github.io/everywhere-finder/sitemap.xml
