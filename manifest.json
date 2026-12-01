@@ -1,0 +1,23 @@
+{
+  "name": "Everywhere Finder",
+  "short_name": "EF Finder",
+  "description": "Find restaurants, cafes, ATMs, pharmacies, and more nearby using real OpenStreetMap data.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2c3e50",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

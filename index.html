@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Everywhere Finder</title>
+  <meta name="description" content="Find restaurants, cafes, ATMs, pharmacies, parks, and more nearby using real, free OpenStreetMap data — no fake ratings, no tracking.">
+
+  <meta property="og:title" content="Everywhere Finder">
+  <meta property="og:description" content="Find restaurants, cafes, ATMs, pharmacies, parks, and more nearby using real, free OpenStreetMap data.">
+  <meta property="og:type" content="website">
+
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2c3e50">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+</head>
+<body>
+
+  <a href="#map" class="skip-link">Skip to map</a>
+
+  <header>
+    <div class="header-row header-row-top">
+      <h1>Everywhere Finder</h1>
+
+      <div id="categoryWrapper" class="header-group">
+        <button id="categoryToggleBtn" type="button" class="btn btn-toggle" aria-haspopup="true" aria-expanded="false">🏷️ Categories</button>
+        <div id="categoryPanel" hidden role="menu" aria-label="Choose categories">
+          <div class="category-panel-actions">
+            <button type="button" id="categorySelectAllBtn">Select all</button>
+            <button type="button" id="categoryClearBtn">Clear</button>
+          </div>
+          <div id="categoryCheckboxes"></div>
+        </div>
+      </div>
+
+      <div id="searchWrapper" class="header-group">
+        <label for="searchInput" class="visually-hidden">Search for a location</label>
+        <input type="text" id="searchInput" placeholder="Search location..." autocomplete="off"
+          role="combobox" aria-expanded="false" aria-controls="suggestionsList" aria-autocomplete="list">
+        <ul id="suggestionsList" role="listbox"></ul>
+      </div>
+      <button id="searchBtn" class="btn btn-primary">Search</button>
+    </div>
+
+    <div class="header-row header-row-bottom">
+      <div class="header-group">
+        <label for="cuisineFilter" class="visually-hidden">Filter by cuisine</label>
+        <select id="cuisineFilter">
+          <option value="">All Cuisines</option>
+        </select>
+
+        <label for="sortFilter" class="visually-hidden">Sort results</label>
+        <select id="sortFilter">
+          <option value="distance">Sort: Distance</option>
+          <option value="name-asc">Sort: Name (A-Z)</option>
+          <option value="name-desc">Sort: Name (Z-A)</option>
+        </select>
+
+        <label for="radiusFilter" class="visually-hidden">Search radius</label>
+        <select id="radiusFilter">
+          <option value="500">500 m</option>
+          <option value="1000">1 km</option>
+          <option value="1500" selected>1.5 km</option>
+          <option value="3000">3 km</option>
+          <option value="5000">5 km</option>
+        </select>
+
+        <div id="extraFiltersWrapper">
+          <label><input type="checkbox" id="filterHasPhone"> 📞 Has phone</label>
+          <label><input type="checkbox" id="filterHasWebsite"> 🌐 Has website</label>
+        </div>
+      </div>
+
+      <div class="header-group">
+        <div id="presetsWrapper">
+          <button id="presetsToggleBtn" type="button" class="btn btn-toggle" aria-haspopup="true" aria-expanded="false">💾 Presets</button>
+          <div id="presetsPanel" hidden role="menu" aria-label="Saved search presets">
+            <div id="presetsList"></div>
+            <div class="presets-save-row">
+              <input type="text" id="presetNameInput" placeholder="Preset name...">
+              <button type="button" id="presetSaveBtn">Save current</button>
+            </div>
+          </div>
+        </div>
+
+        <button id="locateBtn" class="btn btn-toggle" title="Re-center on my location">📍 <span class="visually-hidden">Use</span> My Location</button>
+        <button id="satelliteToggleBtn" class="btn btn-toggle" title="Toggle satellite view" aria-pressed="false">🛰️ Satellite</button>
+        <button id="unitToggleBtn" class="btn btn-toggle" title="Switch between km and miles">📏 km</button>
+        <button id="darkModeBtn" class="btn btn-icon-only" title="Toggle dark mode" aria-pressed="false">🌙 <span class="visually-hidden">Toggle dark mode</span></button>
+        <button id="analysisToggleBtn" class="btn btn-accent">📊 Analysis</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="mapWrapper">
+      <div id="map" role="application" aria-label="Map showing nearby places" tabindex="-1"></div>
+      <div id="mapLoadingOverlay">
+        <div class="map-spinner"></div>
+        <p>Getting your location...</p>
+      </div>
+    </div>
+
+    <aside id="results" aria-label="Place results">
+      <div id="resultsTabs" role="tablist">
+        <button type="button" class="results-tab active" data-tab="nearbySection" role="tab" aria-selected="true">📍 Nearby</button>
+        <button type="button" class="results-tab" data-tab="favoritesSection" role="tab" aria-selected="false">★ Favorites</button>
+        <button type="button" class="results-tab" data-tab="recentSection" role="tab" aria-selected="false">🕒 Recent</button>
+      </div>
+
+      <div id="resultsPanels">
+        <div id="nearbySection" class="results-panel">
+          <div class="section-heading-row">
+            <h2>Nearby Places</h2>
+            <button id="copyListBtn" class="text-btn text-btn-blue" title="Copy current list as text">📋 Copy list</button>
+          </div>
+          <p id="statusMessage" role="status" aria-live="polite"></p>
+          <ul id="resultsList"></ul>
+        </div>
+
+        <div id="favoritesSection" class="results-panel" hidden>
+          <div class="section-heading-row">
+            <h2>My Favorites</h2>
+            <span>
+              <button id="exportFavoritesBtn" class="text-btn text-btn-blue" title="Download favorites as a file">⬇️ Export</button>
+              <button id="clearFavoritesBtn" class="text-btn" title="Remove all favorites">Clear all</button>
+            </span>
+          </div>
+          <ul id="favoritesList"></ul>
+        </div>
+
+        <div id="recentSection" class="results-panel" hidden>
+          <h2>Recently Viewed</h2>
+          <ul id="recentList"></ul>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <section id="analysisView" hidden>
+    <div id="analysisContent">
+      <div class="dashboard-header">
+        <div>
+          <h2 id="analysisTitle">Analytics</h2>
+          <p class="analysis-note">Based on real location data — no fake ratings</p>
+        </div>
+      </div>
+
+      <div id="analysisSummary"></div>
+
+      <div id="preferenceControls">
+        <span id="foodPrefsGroup">
+          <label><input type="checkbox" id="prefVegetarian"> Needs vegetarian options</label>
+          <label><input type="checkbox" id="prefVegan"> Needs vegan options</label>
+          <label><input type="checkbox" id="prefOutdoor"> Wants outdoor seating</label>
+        </span>
+        <label><input type="checkbox" id="prefWheelchair"> Needs wheelchair access</label>
+        <label><input type="checkbox" id="prefOpenNow"> Must be open right now</label>
+      </div>
+
+      <div id="analysisResults"></div>
+    </div>
+  </section>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
